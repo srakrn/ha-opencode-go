@@ -1,0 +1,61 @@
+name: Validate and release
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: home-assistant/actions/hassfest@master
+      - uses: hacs/action@main
+        with:
+          category: integration
+          ignore: brands
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install pytest-homeassistant-custom-component==0.13.375 ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: cmp custom_components/opencode_go/{strings.json,translations/en.json}
+      - run: pytest -q
+  compatibility:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        version: ["2026.11.*", "2026.12.*"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install 'homeassistant==${{ matrix.version }}' pytest-asyncio
+      - run: pytest -q tests/test_usage.py
+  release:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [validate, test, compatibility]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check version and build installable ZIP
+        run: |
+          version=$(jq -er .version custom_components/opencode_go/manifest.json)
+          test "$GITHUB_REF_NAME" = "v$version"
+          grep -Fq "## [$version]" CHANGELOG.md
+          git archive --format=zip --output=opencode_go.zip HEAD:custom_components/opencode_go
+          unzip -t opencode_go.zip
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" opencode_go.zip --verify-tag --generate-notes
