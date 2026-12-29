@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Enter an API key covered by your OpenCode Go subscription.",
+        "data": { "api_key": "API key" }
+      },
+      "reauth_confirm": {
+        "description": "Check your Go subscription and enter a valid API key for the same account.",
+        "data": { "api_key": "API key" }
+      }
+    },
+    "error": {
+      "invalid_auth": "The API key is invalid.",
+      "no_subscription": "This key has no active OpenCode Go coverage.",
+      "cannot_connect": "Could not retrieve usage. Try again later."
+    },
+    "abort": {
+      "already_configured": "OpenCode Go is already configured.",
+      "reauth_successful": "Authentication updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": { "data": { "poll_minutes": "Polling interval in minutes (1–1440)" } }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "rolling_used": { "name": "5-hour used" },
+      "rolling_remaining": { "name": "5-hour remaining" },
+      "rolling_reset": { "name": "5-hour reset" },
+      "weekly_used": { "name": "Weekly used" },
+      "weekly_remaining": { "name": "Weekly remaining" },
+      "weekly_reset": { "name": "Weekly reset" },
+      "monthly_used": { "name": "Monthly used" },
+      "monthly_remaining": { "name": "Monthly remaining" },
+      "monthly_reset": { "name": "Monthly reset" }
+    }
+  }
+}
