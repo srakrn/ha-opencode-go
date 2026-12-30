@@ -6,14 +6,17 @@ It sends no prompts and makes no inference requests.
 
 ## Install
 
-**Manual:** Extract `opencode_go.zip` into `/config/custom_components/opencode_go/`.
-Alternatively, copy `custom_components/opencode_go` from this repository into
-your configuration's `custom_components` folder. Check that `manifest.json` is
-directly inside `opencode_go/`, then restart Home Assistant.
+**HACS (recommended):** In HACS, open **⋮ → Custom repositories**, add
+`https://github.com/srakrn/ha-opencode-go` as an **Integration**. Open
+**OpenCode Go**, pick the release version you want (the latest published
+release is selected by default), download it and restart Home Assistant.
 
-**HACS (once published):** In HACS, open **⋮ → Custom repositories**, add
-`https://github.com/srakrn/ha-opencode-go` as an **Integration**, download
-**OpenCode Go** and restart Home Assistant.
+**Manual:** Download `opencode_go.zip` from the matching
+[GitHub release](https://github.com/srakrn/ha-opencode-go/releases) and extract
+it into `/config/custom_components/opencode_go/`. Alternatively, copy
+`custom_components/opencode_go` from the tagged source into your configuration's
+`custom_components` folder. Check that `manifest.json` is directly inside
+`opencode_go/`, then restart Home Assistant.
 
 ## Configure
 
@@ -88,6 +91,8 @@ nine states. CI runs offline tests without the key.
 For releases, update the manifest's semantic version and `CHANGELOG.md`, commit,
 then push a matching `vX.Y.Z` tag. CI checks Hassfest, HACS (excluding brand
 registration), lint and tests before publishing the GitHub release with the ZIP.
-Set the GitHub repository description and topics before HACS validation.
+The published GitHub releases are what HACS shows in its version selector; the
+default branch is hidden so users install tagged releases. The GitHub repository
+must have a description, topics and issues enabled for HACS validation.
 
 Licensed under the [MIT License](LICENSE).
